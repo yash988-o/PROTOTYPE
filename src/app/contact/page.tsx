@@ -1,10 +1,5 @@
-import type { Metadata } from 'next';
+'use client';
 import { Phone, Mail, MapPin, Clock } from 'lucide-react';
-
-export const metadata: Metadata = {
-    title: 'Contact Us — Sanjivani Clinic',
-    description: 'Get in touch with Sanjivani Clinic. Contact our pharmacists for medicine advice, order queries, or general support.',
-};
 
 export default function ContactPage() {
     return (

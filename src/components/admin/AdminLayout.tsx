@@ -18,6 +18,38 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const pathname = usePathname();
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [passwordInput, setPasswordInput] = useState('');
+    const [error, setError] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+
+    // Check for existing session on mount
+    React.useEffect(() => {
+        const auth = sessionStorage.getItem('admin_auth');
+        if (auth === 'true') {
+            setIsAuthenticated(true);
+        }
+        setIsLoading(false);
+    }, []);
+
+    const handleLogin = (e: React.FormEvent) => {
+        e.preventDefault();
+        // Exact password check as requested: B.P SINGH
+        if (passwordInput === 'B.P SINGH') {
+            setIsAuthenticated(true);
+            setError(false);
+            sessionStorage.setItem('admin_auth', 'true');
+        } else {
+            setError(true);
+            // Shake effect or feedback
+            setTimeout(() => setError(false), 2000);
+        }
+    };
+
+    const handleLogout = () => {
+        sessionStorage.removeItem('admin_auth');
+        setIsAuthenticated(false);
+    };
 
     const sidebarWidth = collapsed ? '64px' : '220px';
 
@@ -113,6 +145,112 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             )}
         </div>
     );
+
+    if (isLoading) return <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0f172a', color: 'white' }}>Loading Admin...</div>;
+
+    if (!isAuthenticated) {
+        return (
+            <div style={{
+                height: '100vh',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: '#0f172a',
+                padding: '24px',
+                fontFamily: 'Inter, sans-serif'
+            }}>
+                <div className={`card ${error ? 'shake' : ''}`} style={{
+                    width: '100%',
+                    maxWidth: '400px',
+                    padding: '40px',
+                    textAlign: 'center',
+                    background: '#1e293b',
+                    border: '1px solid #334155',
+                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
+                }}>
+                    <div style={{
+                        width: '60px',
+                        height: '60px',
+                        borderRadius: '16px',
+                        background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-success) 100%)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'white',
+                        fontWeight: 800,
+                        fontSize: '1.8rem',
+                        margin: '0 auto 24px',
+                        boxShadow: '0 8px 16px rgba(47,128,237,0.3)'
+                    }}>S</div>
+
+                    <h1 style={{ color: 'white', fontSize: '1.5rem', fontWeight: 800, marginBottom: '8px' }}>Admin Portal</h1>
+                    <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginBottom: '32px' }}>Enter the secret password to continue</p>
+
+                    <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div style={{ position: 'relative' }}>
+                            <input
+                                type="password"
+                                value={passwordInput}
+                                onChange={(e) => setPasswordInput(e.target.value)}
+                                placeholder="••••••••"
+                                className="input-base"
+                                autoFocus
+                                style={{
+                                    width: '100%',
+                                    background: '#0f172a',
+                                    border: error ? '2px solid #ef4444' : '1px solid #334155',
+                                    color: 'white',
+                                    textAlign: 'center',
+                                    fontSize: '1.1rem',
+                                    letterSpacing: '0.2em',
+                                    padding: '16px',
+                                    borderRadius: '12px',
+                                    outline: 'none',
+                                    transition: 'all 0.2s'
+                                }}
+                            />
+                            {error && (
+                                <p style={{ color: '#ef4444', fontSize: '0.75rem', fontWeight: 600, marginTop: '8px', position: 'absolute', width: '100%' }}>
+                                    Incorrect Password. Try again.
+                                </p>
+                            )}
+                        </div>
+                        <button
+                            type="submit"
+                            className="btn btn-primary"
+                            style={{
+                                padding: '16px',
+                                width: '100%',
+                                borderRadius: '12px',
+                                fontWeight: 700,
+                                fontSize: '1rem',
+                                marginTop: '12px',
+                                boxShadow: '0 10px 15px -3px rgba(47,128,237,0.3)'
+                            }}
+                        >
+                            Log In
+                        </button>
+                    </form>
+
+                    <div style={{ marginTop: '32px' }}>
+                        <Link href="/" style={{ color: '#64748b', textDecoration: 'none', fontSize: '0.82rem', fontWeight: 500 }}>
+                            ← Back to Storefront
+                        </Link>
+                    </div>
+                </div>
+
+                <style>{`
+                    .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+                    @keyframes shake {
+                        10%, 90% { transform: translate3d(-1px, 0, 0); }
+                        20%, 80% { transform: translate3d(2px, 0, 0); }
+                        30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+                        40%, 60% { transform: translate3d(4px, 0, 0); }
+                    }
+                `}</style>
+            </div>
+        );
+    }
 
     return (
         <div style={{
@@ -254,22 +392,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     {/* Right actions */}
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                         <button
-                            aria-label="Notifications"
+                            onClick={handleLogout}
+                            aria-label="Logout"
+                            title="Log Out"
                             style={{
                                 width: '34px', height: '34px', borderRadius: 'var(--radius-md)',
                                 background: 'transparent', border: '1px solid var(--color-admin-border)',
-                                color: 'var(--color-admin-muted)', cursor: 'pointer',
+                                color: 'var(--color-error)', cursor: 'pointer',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                position: 'relative',
                             }}
                             className="collapse-btn"
                         >
-                            <Bell size={15} />
-                            <span style={{
-                                position: 'absolute', top: '6px', right: '6px',
-                                width: '7px', height: '7px', borderRadius: '50%',
-                                background: 'var(--color-error)', border: '1.5px solid var(--color-admin-surface)',
-                            }} />
+                            <LogOut size={15} />
                         </button>
                         <Link
                             href="/"
